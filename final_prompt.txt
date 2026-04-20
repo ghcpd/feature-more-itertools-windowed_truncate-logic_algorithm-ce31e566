@@ -1,0 +1,52 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: more-itertools/more-itertools
+- Local repo: /tmp/bugbash_feature-more-itertools-windowed_truncate-logic_algorithm-ce31e566_gpt-5.4_d5txukn9/repo  (read & edit files here)
+- Docker container: bugbash-b7f81e5e  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Sliding windows returning extra garbage entries after upgrade
+
+Hi, I just upgraded more-itertools to the latest version and I'm seeing some really strange behavior with sliding windows over my data.
+
+I have a data pipeline that processes time-series sensor readings using sliding windows of various sizes. After upgrading, I'm getting extra entries at the end of my results that contain None values where there shouldn't be any. This is causing downstream processing to crash because my code tries to do arithmetic on the window contents.
+
+For example, I have a simple case where I'm looking at each reading individually (window size of 1), and I'm now getting an extra tuple with a None in it tacked onto the end. Similarly, when I use larger step sizes to skip through my data, I get a whole extra window full of Nones appended.
+
+This is breaking my replacement/substitution workflow too — I have a pipeline that finds certain patterns in a sequence and replaces them, and that's now throwing TypeErrors because it's trying to do modulo operations on None values.
+
+Before the upgrade everything worked fine. I haven't changed any of my code. My environment is Python 3.10 on Ubuntu 22.04. I tried downgrading to the previous version and the problem goes away.
+
+I wonder if maybe something changed in how itertools.chain or deque interact with the library in newer Python versions? Or maybe a dependency got updated?
+
+This is kind of a blocker for us since a lot of our data processing relies on these windowing operations being correct. The extra None entries corrupt our aggregation results and we've had to pin the old version for now.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-b7f81e5e bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-more-itertools-windowed_truncate-logic_algorithm-ce31e566_gpt-5.4_d5txukn9/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-b7f81e5e bash -c "cd /repo && python3 -m pytest tests/test_more.py::ReplaceTests::test_basic tests/test_more.py::ReplaceTests::test_count tests/test_more.py::ReplaceTests::test_iterable_substitutes tests/test_more.py::WindowedTests::test_basic tests/test_more.py::WindowedTests::test_step -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-more-itertools-windowed_truncate-logic_algorithm-ce31e566_gpt-5.4_d5txukn9/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-more-itertools-windowed_truncate-logic_algorithm-ce31e566_gpt-5.4_d5txukn9/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-b7f81e5e bash -c "cd /repo && python3 -m pytest tests/test_more.py::ReplaceTests::test_basic tests/test_more.py::ReplaceTests::test_count tests/test_more.py::ReplaceTests::test_iterable_substitutes tests/test_more.py::WindowedTests::test_basic tests/test_more.py::WindowedTests::test_step -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-more-itertools-windowed_truncate-logic_algorithm-ce31e566_gpt-5.4_d5txukn9/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
